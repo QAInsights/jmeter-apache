@@ -37,10 +37,12 @@ import javax.swing.tree.TreeSelectionModel;
 import org.apache.jmeter.assertions.AssertionResult;
 import org.apache.jmeter.assertions.CompareAssertionResult;
 import org.apache.jmeter.gui.TestElementMetadata;
+import org.apache.jmeter.gui.util.ZoomedIcons;
 import org.apache.jmeter.samplers.Clearable;
 import org.apache.jmeter.samplers.SampleResult;
 import org.apache.jmeter.util.JMeterUtils;
 import org.apache.jmeter.visualizers.gui.AbstractVisualizer;
+import org.apache.jorphan.gui.JFactory;
 
 @TestElementMetadata(labelResource = "comparison_visualizer_title")
 public class ComparisonVisualizer extends AbstractVisualizer implements Clearable {
@@ -116,7 +118,7 @@ public class ComparisonVisualizer extends AbstractVisualizer implements Clearabl
         treeModel = new DefaultTreeModel(root);
         resultsTree = new JTree(treeModel);
         resultsTree.setCellRenderer(new TreeNodeRenderer());
-        resultsTree.setCellRenderer(new TreeNodeRenderer());
+        JFactory.withDynamic(resultsTree, tree -> ZoomedIcons.fitTreeRows(tree, TreeNodeRenderer.getIconHeight()));
         resultsTree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
         resultsTree.addTreeSelectionListener(new Selector());
         resultsTree.setRootVisible(false);

@@ -49,6 +49,13 @@ public class TreeNodeRenderer extends DefaultTreeCellRenderer {
             JMeterUtils.getPropDefault("viewResultsTree.failure",  //$NON-NLS-1$
                     "vrt/" + ICON_SIZE + "/security-low-2.png")); //$NON-NLS-1$ $NON-NLS-2$
 
+    /**
+     * @return height of the icons at the default zoom level
+     */
+    static int getIconHeight() {
+        return imageSuccess == null ? 0 : imageSuccess.getIconHeight();
+    }
+
     public TreeNodeRenderer() {
         super();
     }

@@ -92,6 +92,8 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
 
     private ParameterPanel parameterPanel;
 
+    private JPanel topPanel;
+
     private JLabeledTextField cutPasteFunction;
 
     private JSyntaxTextArea resultTextArea;
@@ -141,8 +143,12 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
         JButton helpButton = new JButton(JMeterUtils.getResString("help")); //$NON-NLS-1$
         helpButton.addActionListener(new HelpListener());
         comboPanel.add(helpButton);
-        this.getContentPane().add(comboPanel, BorderLayout.NORTH);
-        this.getContentPane().add(parameterPanel, BorderLayout.CENTER);
+        // The parameters always get their preferred height, and the results use the remaining space,
+        // otherwise the parameters are hidden when the results do not fit the dialog
+        topPanel = new JPanel(new BorderLayout(10, 10));
+        topPanel.add(comboPanel, BorderLayout.NORTH);
+        topPanel.add(parameterPanel, BorderLayout.CENTER);
+        this.getContentPane().add(topPanel, BorderLayout.NORTH);
         JPanel resultsPanel = new JPanel(new MigLayout("fillx, wrap 2", "[][fill,grow]"));
         JPanel generatePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         cutPasteFunction = new JLabeledTextField(JMeterUtils.getResString("cut_paste_function"), 35, null, false); //$NON-NLS-1$
@@ -173,7 +179,7 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
         resultsPanel.add(JMeterUtils.labelFor(variablesTextAreaJSP, "function_helper_dialog_variables"));
         resultsPanel.add(variablesTextAreaJSP);
 
-        this.getContentPane().add(resultsPanel, BorderLayout.SOUTH);
+        this.getContentPane().add(resultsPanel, BorderLayout.CENTER);
         this.pack();
         ComponentUtil.centerComponentInWindow(this);
     }
@@ -191,9 +197,9 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
     public void stateChanged(ChangeEvent event) {
         try {
             initParameterPanel();
-            getContentPane().remove(parameterPanel);
+            topPanel.remove(parameterPanel);
             this.pack();
-            getContentPane().add(parameterPanel, BorderLayout.CENTER);
+            topPanel.add(parameterPanel, BorderLayout.CENTER);
             this.pack();
             this.validate();
             resultTextArea.setText("");

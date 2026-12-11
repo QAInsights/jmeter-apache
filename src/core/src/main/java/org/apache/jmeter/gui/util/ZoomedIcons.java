@@ -29,6 +29,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.swing.ImageIcon;
+import javax.swing.JTree;
+import javax.swing.UIManager;
 
 import org.apache.jorphan.gui.JMeterUIDefaults;
 import org.apiguardian.api.API;
@@ -75,6 +77,18 @@ public final class ZoomedIcons {
      */
     public static int zoom(int size) {
         return Math.max(1, Math.round(size * JMeterUIDefaults.INSTANCE.getScale()));
+    }
+
+    /**
+     * Keeps the rows of the tree at least as high as its icons at the current zoom level.
+     * It should be called every time the look and feel or the zoom level changes.
+     * @param tree tree to configure
+     * @param iconHeight height of the icons at the default zoom level
+     */
+    public static void fitTreeRows(JTree tree, int iconHeight) {
+        int rowHeight = UIManager.getInt(JMeterUIDefaults.TREE_ROW_HEIGHT);
+        // The look and feel computes the height for each row when rowHeight is not positive
+        tree.setRowHeight(rowHeight > 0 ? Math.max(rowHeight, zoom(iconHeight)) : 0);
     }
 
     private static ImageIcon scale(ImageIcon icon, float scale) {

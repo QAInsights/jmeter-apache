@@ -725,11 +725,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
     }
 
     private static void configureTreeRowHeight(JTree tree) {
-        int rowHeight = UIManager.getInt(JMeterUIDefaults.TREE_ROW_HEIGHT);
-        // rowHeight is 0 when the look and feel computes the height for each row
-        if (rowHeight > 0) {
-            tree.setRowHeight(Math.max(rowHeight, ZoomedIcons.zoom(getTreeIconHeight())));
-        }
+        ZoomedIcons.fitTreeRows(tree, getTreeIconHeight());
     }
 
     static int getTreeIconHeight() {
