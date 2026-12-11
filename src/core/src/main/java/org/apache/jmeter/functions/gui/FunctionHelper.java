@@ -18,6 +18,8 @@
 package org.apache.jmeter.functions.gui;
 
 import java.awt.BorderLayout;
+import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -38,6 +40,9 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JRootPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -85,7 +90,7 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
 
     private JLabeledChoice functionList;
 
-    private ArgumentsPanel parameterPanel;
+    private ParameterPanel parameterPanel;
 
     private JLabeledTextField cutPasteFunction;
 
@@ -128,7 +133,7 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
     }
 
     private void init() { // WARNING: called from ctor so must not be overridden (i.e. must be private or final)
-        parameterPanel = new ArgumentsPanel(true,JMeterUtils.getResString("function_params")); //$NON-NLS-1$
+        parameterPanel = new ParameterPanel(JMeterUtils.getResString("function_params")); //$NON-NLS-1$
         initializeFunctionList();
         this.getContentPane().setLayout(new BorderLayout(10, 10));
         JPanel comboPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -220,6 +225,7 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
             args.addArgument(help, ""); //$NON-NLS-1$
         }
         parameterPanel.configure(args);
+        parameterPanel.showAllRows();
         parameterPanel.revalidate();
     }
 
@@ -355,8 +361,33 @@ public class FunctionHelper extends JDialog implements ActionListener, ChangeLis
         if (visible) {
             try {
                 initParameterPanel();
+                // Make room for the parameters
+                pack();
             } catch (InstantiationException | IllegalAccessException ex) {
                 log.error("Error initializing parameter panel", ex);
+            }
+        }
+    }
+
+    private static class ParameterPanel extends ArgumentsPanel {
+        private static final long serialVersionUID = 1L;
+
+        ParameterPanel(String label) {
+            super(true, label);
+        }
+
+        /**
+         * By default, the preferred size of the table is too small to show the parameters,
+         * and the rows are hidden when the dialog has no spare space.
+         */
+        void showAllRows() {
+            JTable table = getTable();
+            int rows = Math.max(1, table.getRowCount());
+            table.setPreferredScrollableViewportSize(
+                    new Dimension(table.getPreferredSize().width, rows * table.getRowHeight()));
+            Container scrollPane = SwingUtilities.getAncestorOfClass(JScrollPane.class, table);
+            if (scrollPane != null) {
+                scrollPane.setPreferredSize(null);
             }
         }
     }

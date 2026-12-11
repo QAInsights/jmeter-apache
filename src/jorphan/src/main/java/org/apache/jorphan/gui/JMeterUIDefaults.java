@@ -201,6 +201,7 @@ public class JMeterUIDefaults {
         scaleIntProperty(defaults, "ScrollBar.thumbHeight", scale); // $NON-NLS-1$
         scaleIntProperty(defaults, "ScrollBar.width", scale); // $NON-NLS-1$
         scaleIntProperty(defaults, "ScrollBar:\"ScrollBar.button\".size", scale); // $NON-NLS-1$
+        scaleIntProperty(defaults, "SplitPane.dividerSize", scale); // $NON-NLS-1$
         scaleIntProperty(defaults, "SplitPane.size", scale); // $NON-NLS-1$
     }
 

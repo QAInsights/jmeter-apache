@@ -94,6 +94,7 @@ import org.apache.jmeter.gui.util.EscapeDialog;
 import org.apache.jmeter.gui.util.JMeterMenuBar;
 import org.apache.jmeter.gui.util.JMeterToolBar;
 import org.apache.jmeter.gui.util.MenuFactory;
+import org.apache.jmeter.gui.util.ZoomedIcons;
 import org.apache.jmeter.samplers.Clearable;
 import org.apache.jmeter.samplers.Remoteable;
 import org.apache.jmeter.save.SaveService;
@@ -167,6 +168,9 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
     /** An image which is displayed to indicate FATAL, ERROR or WARNING. */
     private final ImageIcon warningIcon = JMeterUtils.getImage("status/" + iconSize +"/pictogram-din-w000-general.png");// $NON-NLS-1$
 
+    /** The icon of the running indicator in its size for the default zoom level. */
+    private ImageIcon runningIndicatorIcon = stoppedIcon;
+
     /** The button used to display the running/stopped image. */
     private JButton runningIndicator;
 
@@ -207,6 +211,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
      */
     public MainFrame(TreeModel treeModel, JMeterTreeListener treeListener) {
         runningIndicator = new JButton(stoppedIcon);
+        JFactory.withDynamic(runningIndicator, b -> b.setIcon(ZoomedIcons.zoom(runningIndicatorIcon)));
         runningIndicator.setFocusable(false);
         runningIndicator.setBorderPainted(false);
         runningIndicator.setContentAreaFilled(false);
@@ -219,6 +224,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
         activeAndTotalThreads.setToolTipText(JMeterUtils.getResString("active_total_threads_tooltip")); // $NON-NLS-1$
 
         warnIndicator = new JButton(warningIcon);
+        JFactory.withDynamic(warnIndicator, b -> b.setIcon(ZoomedIcons.zoom(warningIcon)));
         warnIndicator.setMargin(new Insets(0, 0, 0, 0));
         // Transparent JButton with no border
         warnIndicator.setOpaque(false);
@@ -466,7 +472,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
     public void testStarted(String host) {
         hosts.add(host);
         computeTestDurationTimer.start();
-        runningIndicator.setIcon(runningIcon);
+        setRunningIndicatorIcon(runningIcon);
         activeAndTotalThreads.setText("0/0"); // $NON-NLS-1$
         menuBar.setRunning(true, host);
         if (LOCAL.equals(host)) {
@@ -498,7 +504,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
     public void testEnded(String host) {
         hosts.remove(host);
         if (hosts.isEmpty()) {
-            runningIndicator.setIcon(stoppedIcon);
+            setRunningIndicatorIcon(stoppedIcon);
             JMeterContextService.endTest();
             computeTestDurationTimer.stop();
         }
@@ -711,13 +717,18 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
     }
 
     /**
-     * Tree icons do not follow the zoom level, so the rows must not become smaller than the icons.
+     * The rows must not become smaller than the icons.
      */
+    private void setRunningIndicatorIcon(ImageIcon icon) {
+        runningIndicatorIcon = icon;
+        runningIndicator.setIcon(ZoomedIcons.zoom(icon));
+    }
+
     private static void configureTreeRowHeight(JTree tree) {
         int rowHeight = UIManager.getInt(JMeterUIDefaults.TREE_ROW_HEIGHT);
         // rowHeight is 0 when the look and feel computes the height for each row
         if (rowHeight > 0) {
-            tree.setRowHeight(Math.max(rowHeight, getTreeIconHeight()));
+            tree.setRowHeight(Math.max(rowHeight, ZoomedIcons.zoom(getTreeIconHeight())));
         }
     }
 

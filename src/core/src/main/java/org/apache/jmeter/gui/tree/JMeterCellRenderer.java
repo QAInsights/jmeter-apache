@@ -26,6 +26,7 @@ import javax.swing.JTree;
 import javax.swing.border.Border;
 import javax.swing.tree.DefaultTreeCellRenderer;
 
+import org.apache.jmeter.gui.util.ZoomedIcons;
 import org.apache.jorphan.util.StringUtilities;
 
 /**
@@ -51,7 +52,7 @@ public class JMeterCellRenderer extends DefaultTreeCellRenderer {
                 StringUtilities.isBlank(node.getName()) ? BLANK : node.getName(),
                         sel, expanded, leaf, row, p_hasFocus);
         boolean enabled = node.isEnabled();
-        ImageIcon ic = node.getIcon(enabled);
+        ImageIcon ic = ZoomedIcons.zoom(node.getIcon(enabled));
         if (ic != null) {
             if (enabled) {
                 setIcon(ic);
@@ -63,7 +64,7 @@ public class JMeterCellRenderer extends DefaultTreeCellRenderer {
             {
                 // Must therefore set the enabled icon so there is at least some
                 // icon
-                ic = node.getIcon();
+                ic = ZoomedIcons.zoom(node.getIcon());
                 if (ic != null) {
                     setDisabledIcon(ic);
                 }

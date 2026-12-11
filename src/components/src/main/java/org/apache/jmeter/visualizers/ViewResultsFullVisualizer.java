@@ -66,6 +66,7 @@ import org.apache.jmeter.assertions.AssertionResult;
 import org.apache.jmeter.gui.GUIMenuSortOrder;
 import org.apache.jmeter.gui.TestElementMetadata;
 import org.apache.jmeter.gui.util.VerticalPanel;
+import org.apache.jmeter.gui.util.ZoomedIcons;
 import org.apache.jmeter.samplers.Clearable;
 import org.apache.jmeter.samplers.SampleResult;
 import org.apache.jmeter.util.JMeterUtils;
@@ -590,9 +591,9 @@ implements ActionListener, TreeSelectionListener, Clearable, ItemListener {
             // Set the status for the node
             if (failure) {
                 this.setForeground(UIManager.getColor(JMeterUIDefaults.LABEL_ERROR_FOREGROUND));
-                this.setIcon(imageFailure);
+                this.setIcon(ZoomedIcons.zoom(imageFailure));
             } else {
-                this.setIcon(imageSuccess);
+                this.setIcon(ZoomedIcons.zoom(imageSuccess));
             }
 
             // Handle search related rendering

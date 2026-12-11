@@ -26,6 +26,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 
 import org.apache.jmeter.JMeter;
+import org.apache.jmeter.gui.util.ZoomedIcons;
 import org.apache.jmeter.samplers.SampleResult;
 import org.apache.jmeter.util.JMeterUtils;
 import org.apache.jorphan.gui.JMeterUIDefaults;
@@ -61,9 +62,9 @@ public class TreeNodeRenderer extends DefaultTreeCellRenderer {
         {
             if (!sampleResult.isSuccessful()) {
                 this.setForeground(UIManager.getColor(JMeterUIDefaults.LABEL_ERROR_FOREGROUND));
-                this.setIcon(imageFailure);
+                this.setIcon(ZoomedIcons.zoom(imageFailure));
             } else {
-                this.setIcon(imageSuccess);
+                this.setIcon(ZoomedIcons.zoom(imageSuccess));
             }
         }
         return this;

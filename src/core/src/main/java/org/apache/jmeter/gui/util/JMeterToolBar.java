@@ -38,6 +38,7 @@ import org.apache.jmeter.gui.action.ActionRouter;
 import org.apache.jmeter.util.JMeterUtils;
 import org.apache.jmeter.util.LocaleChangeEvent;
 import org.apache.jmeter.util.LocaleChangeListener;
+import org.apache.jorphan.gui.JFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -144,11 +145,22 @@ public class JMeterToolBar extends JToolBar implements LocaleChangeListener {
      * @return a button for toolbar
      */
     private static JButton makeButtonItemRes(IconToolbarBean iconBean) throws Exception {
-        JButton button = new JButton(loadIcon(iconBean, iconBean.getIconPath()));
+        Icon icon = loadIcon(iconBean, iconBean.getIconPath());
+        JButton button = new JButton(icon);
         button.setToolTipText(JMeterUtils.getResString(iconBean.getI18nKey()));
-        if (!iconBean.getIconPathPressed().equals(iconBean.getIconPath())) {
-            button.setPressedIcon(loadIcon(iconBean, iconBean.getIconPathPressed()));
+        Icon pressedIcon = iconBean.getIconPathPressed().equals(iconBean.getIconPath())
+                ? null : loadIcon(iconBean, iconBean.getIconPathPressed());
+        if (pressedIcon != null) {
+            button.setPressedIcon(pressedIcon);
         }
+        JFactory.withDynamic(button, b -> {
+            if (icon instanceof ImageIcon imageIcon) {
+                b.setIcon(ZoomedIcons.zoom(imageIcon));
+            }
+            if (pressedIcon instanceof ImageIcon imageIcon) {
+                b.setPressedIcon(ZoomedIcons.zoom(imageIcon));
+            }
+        });
         button.addActionListener(ActionRouter.getInstance());
         button.setActionCommand(iconBean.getActionNameResolve());
         return button;
