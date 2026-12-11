@@ -171,6 +171,7 @@ public class JMeterUIDefaults {
         scaleIntProperty(defaults, "FileChooser.rowHeight", scale); // $NON-NLS-1$
         scaleIntProperty(defaults, "Spinner:\"Spinner.codeviousButton\".size", scale); // $NON-NLS-1$
         scaleIntProperty(defaults, "Spinner:\"Spinner.nextButton\".size", scale); // $NON-NLS-1$
+        scaleIntProperty(defaults, "TableHeader.height", scale); // $NON-NLS-1$
     }
 
     private static void configureRowHeight(UIDefaults defaults, float scale, String rowHeight, String font) {

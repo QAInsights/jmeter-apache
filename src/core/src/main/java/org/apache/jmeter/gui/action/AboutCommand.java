@@ -88,6 +88,8 @@ public class AboutCommand extends AbstractAction {
     private static void about() {
         JFrame mainFrame = GuiPackage.getInstance().getMainFrame();
         JDialog dialog = initDialog(mainFrame);
+        // The dialog is reused, and the size of its labels depends on the zoom level
+        dialog.pack();
 
         // NOTE: these lines center the about dialog in the current window.
         Point p = mainFrame.getLocationOnScreen();
@@ -139,7 +141,6 @@ public class AboutCommand extends AbstractAction {
         panel.setLayout(new BorderLayout());
         panel.add(SplashScreen.loadLogo(), BorderLayout.NORTH);
         panel.add(infos, BorderLayout.SOUTH);
-        about.pack();
         return about;
     }
 }

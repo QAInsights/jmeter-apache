@@ -78,6 +78,7 @@ import javax.swing.tree.TreeCellRenderer;
 import javax.swing.tree.TreeModel;
 import javax.swing.tree.TreePath;
 
+import org.apache.jmeter.JMeter;
 import org.apache.jmeter.gui.action.ActionNames;
 import org.apache.jmeter.gui.action.ActionRouter;
 import org.apache.jmeter.gui.action.KeyStrokes;
@@ -101,6 +102,7 @@ import org.apache.jmeter.testelement.TestStateListener;
 import org.apache.jmeter.threads.JMeterContextService;
 import org.apache.jmeter.util.JMeterUtils;
 import org.apache.jorphan.gui.ComponentUtil;
+import org.apache.jorphan.gui.JFactory;
 import org.apache.jorphan.gui.JMeterUIDefaults;
 import org.apache.jorphan.util.JOrphanUtils;
 import org.apache.jorphan.util.StringUtilities;
@@ -691,6 +693,7 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
         treevar.setCellRenderer(getCellRenderer());
         treevar.setRootVisible(false);
         treevar.setShowsRootHandles(true);
+        JFactory.withDynamic(treevar, MainFrame::configureTreeRowHeight);
 
         treeListener.setJTree(treevar);
         treevar.addTreeSelectionListener(treeListener);
@@ -705,6 +708,26 @@ public class MainFrame extends JFrame implements TestStateListener, Remoteable, 
         addQuickComponentHotkeys(treevar);
 
         return treevar;
+    }
+
+    /**
+     * Tree icons do not follow the zoom level, so the rows must not become smaller than the icons.
+     */
+    private static void configureTreeRowHeight(JTree tree) {
+        int rowHeight = UIManager.getInt(JMeterUIDefaults.TREE_ROW_HEIGHT);
+        // rowHeight is 0 when the look and feel computes the height for each row
+        if (rowHeight > 0) {
+            tree.setRowHeight(Math.max(rowHeight, getTreeIconHeight()));
+        }
+    }
+
+    static int getTreeIconHeight() {
+        String iconSize = JMeterUtils.getPropDefault(JMeter.TREE_ICON_SIZE, JMeter.DEFAULT_TREE_ICON_SIZE);
+        try {
+            return Integer.parseInt(iconSize.substring(iconSize.indexOf('x') + 1).trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static void addQuickComponentHotkeys(JTree treevar) {

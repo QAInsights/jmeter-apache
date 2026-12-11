@@ -41,6 +41,7 @@ import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.JEditorPane;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -237,6 +238,8 @@ public class SelectTemplatesDialog extends JDialog implements ChangeListener, Ac
         reloadTemplateButton.addActionListener(this);
         JFactory.small(reloadTemplateButton);
         helpDoc.setContentType("text/html"); //$NON-NLS-1$
+        // Use the font of the component, so the description follows the zoom level
+        helpDoc.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, true);
         helpDoc.setEditable(false);
         helpDoc.addHyperlinkListener(this);
         applyTemplateButton.addActionListener(this);

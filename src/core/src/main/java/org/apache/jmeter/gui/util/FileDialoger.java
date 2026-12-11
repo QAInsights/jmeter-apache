@@ -22,6 +22,7 @@ import java.io.File;
 import java.util.Arrays;
 
 import javax.swing.JFileChooser;
+import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileFilter;
 
 import org.apache.jmeter.gui.GuiPackage;
@@ -192,6 +193,7 @@ public final class FileDialoger {
            jfc.setAcceptAllFileFilterUsed(true);
            jfc.setFileFilter(currentFilter);
        }
+       updateUI();
        int retVal = jfc.showOpenDialog(parentComponent);
        lastJFCDirectory = jfc.getCurrentDirectory().getAbsolutePath();
 
@@ -215,6 +217,14 @@ public final class FileDialoger {
         LOG.info("No valid initial directory found for: {}",
                     Arrays.asList(dirNames));
         jfc.setCurrentDirectory(null);
+    }
+
+    /**
+     * The file chooser is reused, and it is not a part of any window while it is hidden,
+     * so it misses look and feel and zoom changes.
+     */
+    private static void updateUI() {
+        SwingUtilities.updateComponentTreeUI(jfc);
     }
 
     private static void clearFileFilters() {
@@ -276,6 +286,7 @@ public final class FileDialoger {
             jfc.addChoosableFileFilter(new JMeterFileFilter(new String[] { ext }));
         }
 
+        updateUI();
         int retVal = jfc.showSaveDialog(GuiPackage.getInstance().getMainFrame());
         jfc.setDialogTitle(null);
         lastJFCDirectory = jfc.getCurrentDirectory().getAbsolutePath();
