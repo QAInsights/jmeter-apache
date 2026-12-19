@@ -161,7 +161,10 @@ public class Load extends AbstractActionWithNoRunningTest {
             }
             // Templates live in the JMeter installation or a temporary folder, where users don't keep plans
             if (setDetails) {
-                FileDialoger.setLastJFCDirectory(f.getParentFile().getAbsolutePath());
+                File parentFile = f.getAbsoluteFile().getParentFile();
+                if (parentFile != null) {
+                    FileDialoger.setLastJFCDirectory(parentFile.getAbsolutePath());
+                }
             }
             guiPackage.updateCurrentGui();
             guiPackage.getMainFrame().repaint();
