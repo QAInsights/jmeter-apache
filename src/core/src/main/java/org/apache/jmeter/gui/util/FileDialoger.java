@@ -20,6 +20,8 @@ package org.apache.jmeter.gui.util;
 import java.awt.Component;
 import java.io.File;
 import java.util.Arrays;
+import java.util.prefs.BackingStoreException;
+import java.util.prefs.Preferences;
 
 import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileFilter;
@@ -34,12 +36,16 @@ import org.slf4j.LoggerFactory;
  * Class implementing a file open dialogue
  */
 public final class FileDialoger {
+    private static final String LAST_DIR_PREFS_KEY = "file_dialog.last_directory"; //$NON-NLS-1$
+
     /**
      * The last directory visited by the user while choosing Files.
      */
     private static String lastJFCDirectory = null;
 
-    private static JFileChooser jfc = new JFileChooser();
+    private static boolean preferencesLoaded = false;
+
+    private static JFileChooser jfc;
 
     private static final Logger LOG = LoggerFactory.getLogger(FileDialoger.class);
 
@@ -179,48 +185,127 @@ public final class FileDialoger {
     *         finished using it - null if no file was chosen
     */
     public static JFileChooser promptToOpenFile(Component parentComponent, String[] exts, String existingFileName, boolean onlyDirectories) {
-       if (onlyDirectories) {
-           jfc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-       } else {
-           jfc.setFileSelectionMode(JFileChooser.FILES_ONLY);
-       }
-       setCurrentDirOnJFC(existingFileName, lastJFCDirectory, System.getProperty("user.dir"));
-       clearFileFilters();
-       if(exts != null && exts.length > 0) {
-           JMeterFileFilter currentFilter = new JMeterFileFilter(exts);
-           jfc.addChoosableFileFilter(currentFilter);
-           jfc.setAcceptAllFileFilterUsed(true);
-           jfc.setFileFilter(currentFilter);
-       }
-       int retVal = jfc.showOpenDialog(parentComponent);
-       lastJFCDirectory = jfc.getCurrentDirectory().getAbsolutePath();
+        JFileChooser chooser = getFileChooser();
+        if (onlyDirectories) {
+            chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        } else {
+            chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        }
+        setCurrentDirOnJFC(chooser, existingFileName, getLastJFCDirectory(), System.getProperty("user.dir"));
+        clearFileFilters(chooser);
+        if (exts != null && exts.length > 0) {
+            JMeterFileFilter currentFilter = new JMeterFileFilter(exts);
+            chooser.addChoosableFileFilter(currentFilter);
+            chooser.setAcceptAllFileFilterUsed(true);
+            chooser.setFileFilter(currentFilter);
+        }
+        int retVal = chooser.showOpenDialog(parentComponent);
+        if (retVal == JFileChooser.APPROVE_OPTION) {
+            String rememberedDir = directoryToRemember(chooser, onlyDirectories);
+            if (rememberedDir != null) {
+                setLastJFCDirectory(rememberedDir);
+            }
+            return chooser;
+        }
+        File currentDir = chooser.getCurrentDirectory();
+        if (currentDir != null) {
+            lastJFCDirectory = currentDir.getAbsolutePath();
+            preferencesLoaded = true;
+        }
+        return null;
+    }
 
-       if (retVal == JFileChooser.APPROVE_OPTION) {
-           return jfc;
-       }
-       return null;
-   }
+    private static void setCurrentDirOnJFC(JFileChooser chooser, String... dirNames) {
+        File initialDir = resolveInitialDirectory(dirNames);
+        if (initialDir != null) {
+            chooser.setCurrentDirectory(initialDir);
+            return;
+        }
+        LOG.info("No valid initial directory found for: {}",
+                    Arrays.asList(dirNames));
+        chooser.setCurrentDirectory(null);
+    }
 
-    private static void setCurrentDirOnJFC(String... dirNames) {
+    static File resolveInitialDirectory(String... dirNames) {
         for (String dirName : dirNames) {
             if (StringUtilities.isBlank(dirName)) {
                 continue;
             }
             File possibleDir = new File(dirName);
             if (possibleDir.exists() && possibleDir.canRead()) {
-                jfc.setCurrentDirectory(possibleDir);
-                return;
+                return possibleDir;
             }
         }
-        LOG.info("No valid initial directory found for: {}",
-                    Arrays.asList(dirNames));
-        jfc.setCurrentDirectory(null);
+        return null;
     }
 
-    private static void clearFileFilters() {
-        FileFilter[] filters = jfc.getChoosableFileFilters();
+    static String directoryToRemember(JFileChooser chooser, boolean onlyDirectories) {
+        if (!onlyDirectories) {
+            File selected = chooser.getSelectedFile();
+            if (selected != null) {
+                File parent = selected.getAbsoluteFile().getParentFile();
+                if (parent != null && parent.isDirectory()) {
+                    return parent.getAbsolutePath();
+                }
+            }
+        }
+        File currentDir = chooser.getCurrentDirectory();
+        return currentDir != null ? currentDir.getAbsolutePath() : null;
+    }
+
+    static boolean isValidDirectory(String path) {
+        if (StringUtilities.isBlank(path)) {
+            return false;
+        }
+        File dir = new File(path);
+        return dir.isDirectory() && dir.canRead();
+    }
+
+    static String readLastDirectory(Preferences prefs) {
+        String saved = prefs.get(LAST_DIR_PREFS_KEY, null);
+        return isValidDirectory(saved) ? saved : null;
+    }
+
+    static void writeLastDirectory(Preferences prefs, String directory) {
+        if (isValidDirectory(directory)) {
+            prefs.put(LAST_DIR_PREFS_KEY, directory);
+        }
+    }
+
+    private static String loadLastDirectoryFromPreferences() {
+        try {
+            Preferences prefs = Preferences.userNodeForPackage(FileDialoger.class);
+            return readLastDirectory(prefs);
+        } catch (SecurityException | IllegalStateException e) {
+            LOG.warn("Could not restore last directory from preferences", e);
+            return null;
+        }
+    }
+
+    private static void saveLastDirectoryToPreferences(String directory) {
+        if (!isValidDirectory(directory)) {
+            return;
+        }
+        try {
+            Preferences prefs = Preferences.userNodeForPackage(FileDialoger.class);
+            writeLastDirectory(prefs, directory);
+            prefs.flush();
+        } catch (BackingStoreException | SecurityException | IllegalStateException e) {
+            LOG.warn("Could not save last directory to preferences", e);
+        }
+    }
+
+    private static JFileChooser getFileChooser() {
+        if (jfc == null) {
+            jfc = new JFileChooser();
+        }
+        return jfc;
+    }
+
+    private static void clearFileFilters(JFileChooser chooser) {
+        FileFilter[] filters = chooser.getChoosableFileFilters();
         for (FileFilter filter : filters) {
-            jfc.removeChoosableFileFilter(filter);
+            chooser.removeChoosableFileFilter(filter);
         }
     }
 
@@ -251,36 +336,43 @@ public final class FileDialoger {
      * @return the FileChooser - null if no file was chosen
      */
     public static JFileChooser promptToSaveFile(String filename, String[] extensions) {
-        if (lastJFCDirectory == null) {
-            String start = System.getProperty("user.dir", "");//$NON-NLS-1$//$NON-NLS-2$
-            if (!start.isEmpty()) {
-                jfc = new JFileChooser(new File(start));
-            }
-            lastJFCDirectory = jfc.getCurrentDirectory().getAbsolutePath();
-        }
+        JFileChooser chooser = getFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        String lastDir = getLastJFCDirectory();
+        setCurrentDirOnJFC(chooser, lastDir, System.getProperty("user.dir", "")); //$NON-NLS-1$ //$NON-NLS-2$
+        File currentDir = chooser.getCurrentDirectory();
+        String baseDir = currentDir != null ? currentDir.getAbsolutePath() : lastDir;
         String ext = ".jmx";//$NON-NLS-1$
         if (filename != null) {
-            jfc.setDialogTitle(filename);
-            jfc.setSelectedFile(filename.lastIndexOf(File.separator) > 0 ?
+            chooser.setDialogTitle(filename);
+            chooser.setSelectedFile(filename.lastIndexOf(File.separator) > 0 ?
                     new File(filename) :
-                    new File(lastJFCDirectory, filename));
+                    new File(baseDir, filename));
             int i = -1;
             if ((i = filename.lastIndexOf('.')) > -1) {//$NON-NLS-1$
                 ext = filename.substring(i);
             }
         }
-        clearFileFilters();
+        clearFileFilters(chooser);
         if (extensions != null) {
-            jfc.addChoosableFileFilter(new JMeterFileFilter(extensions));
+            chooser.addChoosableFileFilter(new JMeterFileFilter(extensions));
         } else {
-            jfc.addChoosableFileFilter(new JMeterFileFilter(new String[] { ext }));
+            chooser.addChoosableFileFilter(new JMeterFileFilter(new String[] { ext }));
         }
 
-        int retVal = jfc.showSaveDialog(GuiPackage.getInstance().getMainFrame());
-        jfc.setDialogTitle(null);
-        lastJFCDirectory = jfc.getCurrentDirectory().getAbsolutePath();
+        int retVal = chooser.showSaveDialog(GuiPackage.getInstance().getMainFrame());
+        chooser.setDialogTitle(null);
         if (retVal == JFileChooser.APPROVE_OPTION) {
-            return jfc;
+            String rememberedDir = directoryToRemember(chooser, false);
+            if (rememberedDir != null) {
+                setLastJFCDirectory(rememberedDir);
+            }
+            return chooser;
+        }
+        File updatedDir = chooser.getCurrentDirectory();
+        if (updatedDir != null) {
+            lastJFCDirectory = updatedDir.getAbsolutePath();
+            preferencesLoaded = true;
         }
         return null;
     }
@@ -290,6 +382,12 @@ public final class FileDialoger {
      * @return The last directory visited by the user while choosing Files
      */
     public static String getLastJFCDirectory() {
+        if (!preferencesLoaded) {
+            preferencesLoaded = true;
+            if (lastJFCDirectory == null) {
+                lastJFCDirectory = loadLastDirectoryFromPreferences();
+            }
+        }
         return lastJFCDirectory;
     }
 
@@ -299,5 +397,7 @@ public final class FileDialoger {
      */
     public static void setLastJFCDirectory(String lastJFCDirectory) {
         FileDialoger.lastJFCDirectory = lastJFCDirectory;
+        preferencesLoaded = true;
+        saveLastDirectoryToPreferences(lastJFCDirectory);
     }
 }

@@ -151,6 +151,8 @@ Summary
   <ul>
     <li><pr>6333</pr>Apply HiDPI mode automatically when setting up the GUI so JMeter looks sharp on high-resolution displays. Contributed by Gabriele Coletta (github.com/gdmg92)</li>
     <li><pr>6656</pr>Replace the previous feather icon with the new oak leaf in the JMeter logo.</li>
+    <li><pr>6958</pr><issue>6393</issue>Remember the size, position and maximized state of the main window between restarts. Contributed by NaveenKumar Namachivayam (github.com/QAInsights)</li>
+    <li><issue>6070</issue>Remember the last opened or saved folder in file dialogs between restarts. Contributed by NaveenKumar Namachivayam (github.com/QAInsights)</li>
   </ul>
 
   <ch_section>Bug fixes</ch_section>
@@ -199,6 +201,11 @@ Summary
   <h3>JDBC Sampler</h3>
   <ul>
     <li><pr>6861</pr><issue>6345</issue>Separate the JDBC statement's maximum row limit from the client-side <code>Limit ResultSet</code> option, so users can limit rows read by JMeter without allowing the JDBC driver or database to optimize away query work.</li>
+  </ul>
+
+  <h3>Listeners</h3>
+  <ul>
+    <li><pr>6959</pr><issue>5724</issue>InfluxDB Backend Listener: the cumulated <code>all</code> metrics now report avg, min and max response times of all samples instead of only successful ones. Contributed by NaveenKumar Namachivayam (github.com/QAInsights)</li>
   </ul>
 
  <!--  =================== Thanks =================== -->
